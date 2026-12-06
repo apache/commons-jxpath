@@ -143,6 +143,25 @@ public class BasicTypeConverter implements TypeConverter {
     }
 
     /**
+     * Checks that a value, once truncated toward zero the way a primitive cast truncates it, is representable by an integral type. A bare cast silently
+     * wraps (byte, short) or saturates (int, long) out-of-range values and turns NaN into 0, while the String conversions reject such values.
+     *
+     * @param type  destination integral type
+     * @param value value to narrow
+     * @param min   smallest value {@code type} can hold, inclusive
+     * @param max   first value above the largest {@code type} can hold, exclusive
+     * @return value
+     * @throws JXPathTypeConversionException if the truncated value is NaN or outside [min, max)
+     */
+    private static double checkIntegralRange(final Class type, final double value, final double min, final double max) {
+        final double truncated = value < 0 ? Math.ceil(value) : Math.floor(value);
+        if (!(truncated >= min && truncated < max)) {
+            throw new JXPathTypeConversionException("Cannot convert " + value + " to " + type.getName() + ": value out of range");
+        }
+        return value;
+    }
+
+    /**
      * Allocate a number of a given type and value.
      *
      * @param type  destination class
@@ -152,16 +171,16 @@ public class BasicTypeConverter implements TypeConverter {
     protected Number allocateNumber(Class type, final double value) {
         type = TypeUtils.wrapPrimitive(type);
         if (type == Byte.class) {
-            return Byte.valueOf((byte) value);
+            return Byte.valueOf((byte) checkIntegralRange(type, value, Byte.MIN_VALUE, Byte.MAX_VALUE + 1.0));
         }
         if (type == Short.class) {
-            return Short.valueOf((short) value);
+            return Short.valueOf((short) checkIntegralRange(type, value, Short.MIN_VALUE, Short.MAX_VALUE + 1.0));
         }
         if (type == Integer.class) {
-            return Integer.valueOf((int) value);
+            return Integer.valueOf((int) checkIntegralRange(type, value, Integer.MIN_VALUE, Integer.MAX_VALUE + 1.0));
         }
         if (type == Long.class) {
-            return Long.valueOf((long) value);
+            return Long.valueOf((long) checkIntegralRange(type, value, Long.MIN_VALUE, Long.MAX_VALUE + 1.0));
         }
         if (type == Float.class) {
             return Float.valueOf((float) value);
@@ -170,7 +189,7 @@ public class BasicTypeConverter implements TypeConverter {
             return Double.valueOf(value);
         }
         if (type == BigInteger.class) {
-            return BigInteger.valueOf((long) value);
+            return BigInteger.valueOf((long) checkIntegralRange(type, value, Long.MIN_VALUE, Long.MAX_VALUE + 1.0));
         }
         if (type == BigDecimal.class) {
             return new BigDecimal(Double.toString(value));
