@@ -23,12 +23,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Array;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
+import org.apache.commons.jxpath.JXPathTypeConversionException;
 import org.apache.commons.jxpath.NodeSet;
 import org.apache.commons.jxpath.Pointer;
 import org.junit.jupiter.api.Test;
@@ -122,6 +125,25 @@ class BasicTypeConverterTest {
                 return Collections.singletonList(list);
             }
         }, String.class, "hello");
+    }
+
+    @Test
+    void testNumberOutOfRangeForIntegralType() {
+        // in range, fractions truncate toward zero like a cast
+        assertConversion(Double.valueOf(127.9), Byte.class, Byte.valueOf(Byte.MAX_VALUE));
+        assertConversion(Double.valueOf(-32768.9), Short.class, Short.valueOf(Short.MIN_VALUE));
+        assertConversion(Long.valueOf(Integer.MAX_VALUE), Integer.class, Integer.valueOf(Integer.MAX_VALUE));
+        assertConversion(Double.valueOf(-0x1p63), Long.class, Long.valueOf(Long.MIN_VALUE));
+        assertConversion(Double.valueOf(1e18), BigInteger.class, BigInteger.valueOf(1000000000000000000L));
+        // out of range used to wrap or saturate silently
+        assertThrows(JXPathTypeConversionException.class, () -> TypeUtils.convert(Integer.valueOf(300), Byte.class));
+        assertThrows(JXPathTypeConversionException.class, () -> TypeUtils.convert(Double.valueOf(65537), Short.class));
+        assertThrows(JXPathTypeConversionException.class, () -> TypeUtils.convert(Long.valueOf(4294967297L), Integer.class));
+        assertThrows(JXPathTypeConversionException.class, () -> TypeUtils.convert(Double.valueOf(0x1p63), Long.class));
+        assertThrows(JXPathTypeConversionException.class, () -> TypeUtils.convert(Double.valueOf(1e19), BigInteger.class));
+        assertThrows(JXPathTypeConversionException.class, () -> TypeUtils.convert(Double.valueOf(1e10), AtomicInteger.class));
+        assertThrows(JXPathTypeConversionException.class, () -> TypeUtils.convert(Double.valueOf(Double.NaN), Integer.class));
+        assertThrows(JXPathTypeConversionException.class, () -> TypeUtils.convert(Double.valueOf(Double.POSITIVE_INFINITY), Long.class));
     }
 
     @Test
