@@ -780,6 +780,12 @@ public class DOMNodePointer extends NodePointer {
         final StringBuilder buf = new StringBuilder();
         for (int i = 0; i < list.getLength(); i++) {
             final Node child = list.item(i);
+            final int childType = child.getNodeType();
+            // XPath 1.0 section 5.2: the string value of an element or root node is the concatenation of its text node
+            // descendants, so comments and processing instructions contribute nothing.
+            if (childType == Node.COMMENT_NODE || childType == Node.PROCESSING_INSTRUCTION_NODE) {
+                continue;
+            }
             buf.append(stringValue(child));
         }
         return buf.toString();

@@ -443,6 +443,21 @@ public abstract class AbstractXMLModelTest extends AbstractJXPathTest {
         assertXMLSignature(context, "vendor/location[@id = '101']", "<E>Replacement Text</E>", false, false, true, false);
     }
 
+    /**
+     * XPath 1.0 section 5.2: the string value of an element is the concatenation of its text node descendants, so a nested processing instruction contributes
+     * nothing to it, even though the string value of the processing instruction itself is its data.
+     */
+    @Test
+    void testStringValueExcludesProcessingInstructions() {
+        final String text = "Box of orangesWe love this product.45.95934.99never";
+        assertXPathValue(context, "string(//product)", text);
+        assertXPathValue(context, "//product", text);
+        assertXPathValue(context, "contains(//product, 'do not show anybody')", Boolean.FALSE);
+        assertXPathValue(context, "count(//product[contains(., 'average only')])", Double.valueOf(0));
+        // the string value of the processing instruction itself is still its data
+        assertXPathValue(context, "//product/processing-instruction('security')", "do not show anybody");
+    }
+
     @Test
     void testTypeConversions() {
         // Implicit conversion to number
