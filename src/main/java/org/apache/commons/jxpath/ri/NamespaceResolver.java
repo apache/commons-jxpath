@@ -92,9 +92,11 @@ public class NamespaceResolver implements Cloneable, Serializable {
     }
 
     @Override
-    public Object clone() {
+    public synchronized Object clone() {
         try {
             final NamespaceResolver result = (NamespaceResolver) super.clone();
+            result.namespaceMap = new HashMap<>(namespaceMap);
+            result.reverseMap = new HashMap<>(reverseMap);
             result.sealed = false;
             return result;
         } catch (final CloneNotSupportedException e) {
