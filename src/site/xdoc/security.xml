@@ -34,6 +34,17 @@
         <a href="https://commons.apache.org/security.html">Apache Security Team</a>.
       </p>
     </section>
+    <section name="Security model">
+      <p>
+      To understand what security properties Commons JXPath promises, see the general <a href="https://commons.apache.org/security.html">Apache Commons Security</a> security model.
+      Notably, it is unsafe to provide possibly malicious input to Commons libraries unless otherwise specified.
+      This goes for JXPath as well: in particular, the various XML-processing tools
+      will load external entities by default (known as 'XML External Entity' or 'XXE').
+      It is unsafe to pass untrusted XML data to these.
+      If you want to process untrusted XML data, you may want to look into
+      <a href="https://commons.apache.org/proper/commons-secure-xml">Commons Secure XML</a>.
+      </p>
+    </section>
     <section name="Safe Deserialization">
       <p>
       For information about safe deserialization, please see <a href="https://commons.apache.org/io/description.html#Safe_Deserialization">Safe Deserialization</a>.
