@@ -79,7 +79,7 @@ public class NullPointer extends PropertyOwnerPointer {
     @Override
     public String asPath() {
         if (id != null) {
-            return "id(" + id + ")";
+            return "id('" + escape(id) + "')";
         }
         return parent == null ? "null()" : super.asPath();
     }

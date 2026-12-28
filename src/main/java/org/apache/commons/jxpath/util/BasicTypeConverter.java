@@ -75,7 +75,7 @@ public class BasicTypeConverter implements TypeConverter {
                 return ((Boolean) bean).booleanValue() ? "true()" : "false()";
             }
             if (bean instanceof String) {
-                return "'" + bean + "'";
+                return "'" + escapeLiteral((String) bean) + "'";
             }
             return "{object of type " + bean.getClass().getName() + "}";
         }
@@ -108,6 +108,16 @@ public class BasicTypeConverter implements TypeConverter {
         @Override
         public void setValue(final Object value) {
             throw new UnsupportedOperationException();
+        }
+
+        /**
+         * Escapes quotes in an XPath string literal the same way {@code NodePointer} does.
+         *
+         * @param string literal text
+         * @return escaped text
+         */
+        private static String escapeLiteral(final String string) {
+            return string.replace("'", "&apos;").replace("\"", "&quot;");
         }
     }
 
