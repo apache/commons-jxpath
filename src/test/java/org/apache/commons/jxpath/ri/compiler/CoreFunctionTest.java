@@ -194,7 +194,7 @@ class CoreFunctionTest extends AbstractJXPathTest {
             return ptr.getPointerByID(context, id);
         });
         assertXPathValueAndPointer(context, "id(101)//street", "Tangerine Drive", "id('101')/address[1]/street[1]");
-        assertXPathPointerLenient(context, "id(105)/address/street", "id(105)/address/street");
+        assertXPathPointerLenient(context, "id(105)/address/street", "id('105')/address/street");
     }
 
     @Test

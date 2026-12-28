@@ -100,7 +100,7 @@ public class BeanPointer extends PropertyOwnerPointer {
             return ((Boolean) bean).booleanValue() ? "true()" : "false()";
         }
         if (bean instanceof String) {
-            return "'" + bean + "'";
+            return "'" + escape((String) bean) + "'";
         }
         return "/";
     }
